@@ -1,93 +1,183 @@
 
-import { useState } from 'react'
-import './App.css'
+import { useMemo, useState } from "react";
+import "./App.css";
 
-const aircraft = [
-  { name: 'F-22 Raptor', country: 'United States', type: 'Stealth Fighter', icon: '✈️' },
-  { name: 'F-35 Lightning II', country: 'United States', type: 'Multirole Fighter', icon: '🛩️' },
-  { name: 'Dassault Rafale', country: 'France', type: 'Multirole Fighter', icon: '✈️' },
-  { name: 'Su-57 Felon', country: 'Russia', type: 'Stealth Fighter', icon: '🛩️' },
-  { name: 'F-16 Fighting Falcon', country: 'United States', type: 'Fighter Aircraft', icon: '✈️' },
-  { name: 'B-2 Spirit', country: 'United States', type: 'Stealth Bomber', icon: '🛫' },
-  { name: 'F-117 Nighthawk', country: 'United States', type: 'Stealth Aircraft', icon: '✈️' },
-]
+type Aircraft = {
+  name: string;
+  country: string;
+  era: string;
+  category: string;
+  status: string;
+  description: string;
+};
 
-function App() {
-  const [selected, setSelected] = useState(aircraft[0])
-  const [mode, setMode] = useState('Free Flight')
-  const [started, setStarted] = useState(false)
+const aircraft: Aircraft[] = [
+  { name: "Spitfire", country: "Royaume-Uni", era: "Historique", category: "Chasseur", status: "Historique", description: "Icône de l'aviation de la Seconde Guerre mondiale." },
+  { name: "P-51 Mustang", country: "États-Unis", era: "Historique", category: "Chasseur", status: "Historique", description: "Un célèbre chasseur américain à hélice." },
+  { name: "Bf 109", country: "Allemagne", era: "Historique", category: "Chasseur", status: "Historique", description: "Un des chasseurs emblématiques de son époque." },
+  { name: "Yak-3", country: "URSS", era: "Historique", category: "Chasseur", status: "Historique", description: "Chasseur soviétique de la Seconde Guerre mondiale." },
+  { name: "F-86 Sabre", country: "États-Unis", era: "Guerre froide", category: "Chasseur", status: "Historique", description: "Un des premiers grands chasseurs à réaction." },
+  { name: "MiG-15", country: "URSS", era: "Guerre froide", category: "Chasseur", status: "Historique", description: "Un chasseur à réaction de première génération." },
+  { name: "MiG-21", country: "URSS", era: "Guerre froide", category: "Chasseur", status: "Historique", description: "Un avion supersonique produit en très grand nombre." },
+  { name: "F-4 Phantom II", country: "États-Unis", era: "Guerre froide", category: "Multirôle", status: "Historique", description: "Un avion emblématique de la guerre froide." },
+  { name: "Mirage III", country: "France", era: "Guerre froide", category: "Chasseur", status: "Historique", description: "Un célèbre chasseur français à aile delta." },
+  { name: "MiG-25 Foxbat", country: "URSS", era: "Guerre froide", category: "Intercepteur", status: "Historique", description: "Un intercepteur conçu pour les hautes performances." },
+  { name: "F-14 Tomcat", country: "États-Unis", era: "Guerre froide", category: "Embarqué", status: "Retiré", description: "Un chasseur embarqué à ailes à géométrie variable." },
+  { name: "Mirage 2000", country: "France", era: "Moderne", category: "Multirôle", status: "En service", description: "Un chasseur français à aile delta." },
+  { name: "F-16 Fighting Falcon", country: "États-Unis", era: "Moderne", category: "Multirôle", status: "En service", description: "Un chasseur multirôle très répandu." },
+  { name: "F-15 Eagle", country: "États-Unis", era: "Moderne", category: "Chasseur", status: "En service", description: "Un chasseur de supériorité aérienne." },
+  { name: "F/A-18 Super Hornet", country: "États-Unis", era: "Moderne", category: "Embarqué", status: "En service", description: "Un avion embarqué multirôle." },
+  { name: "Eurofighter Typhoon", country: "Europe", era: "Moderne", category: "Multirôle", status: "En service", description: "Un programme de chasse européen." },
+  { name: "Dassault Rafale", country: "France", era: "Moderne", category: "Multirôle", status: "En service", description: "Un avion français polyvalent." },
+  { name: "JAS 39 Gripen", country: "Suède", era: "Moderne", category: "Multirôle", status: "En service", description: "Un chasseur conçu par Saab." },
+  { name: "MiG-29 Fulcrum", country: "Russie / URSS", era: "Moderne", category: "Chasseur", status: "En service", description: "Un chasseur développé à l'époque soviétique." },
+  { name: "Su-27 Flanker", country: "Russie / URSS", era: "Moderne", category: "Chasseur", status: "En service", description: "Une grande famille de chasseurs." },
+  { name: "Su-30", country: "Russie", era: "Moderne", category: "Multirôle", status: "En service", description: "Un chasseur multirôle de la famille Flanker." },
+  { name: "Su-35", country: "Russie", era: "Moderne", category: "Chasseur", status: "En service", description: "Une évolution avancée de la famille Su-27." },
+  { name: "F-22 Raptor", country: "États-Unis", era: "Nouvelle génération", category: "Furtif", status: "En service", description: "Un chasseur furtif de cinquième génération." },
+  { name: "F-35 Lightning II", country: "États-Unis", era: "Nouvelle génération", category: "Furtif", status: "En service", description: "Une famille d'avions furtifs multirôles." },
+  { name: "Su-57 Felon", country: "Russie", era: "Nouvelle génération", category: "Furtif", status: "En service", description: "Un programme russe de chasseur de cinquième génération." },
+  { name: "Chengdu J-20", country: "Chine", era: "Nouvelle génération", category: "Furtif", status: "En service", description: "Un chasseur furtif chinois." },
+  { name: "Shenyang FC-31", country: "Chine", era: "Nouvelle génération", category: "Furtif", status: "En développement", description: "Un programme chinois de chasseur furtif." },
+  { name: "HAL AMCA", country: "Inde", era: "Futuriste", category: "Furtif", status: "En développement", description: "Un programme indien de chasseur de nouvelle génération." },
+  { name: "GCAP", country: "Royaume-Uni / Italie / Japon", era: "Futuriste", category: "Projet", status: "En développement", description: "Un programme international de chasseur futur." },
+  { name: "FCAS / SCAF", country: "France / Allemagne / Espagne", era: "Futuriste", category: "Projet", status: "En développement", description: "Un programme européen de système aérien futur." },
+  { name: "F-47", country: "États-Unis", era: "Futuriste", category: "Projet", status: "En développement", description: "Un programme américain de nouvelle génération." },
+  { name: "Tempest", country: "Royaume-Uni", era: "Futuriste", category: "Projet", status: "Programme intégré au GCAP", description: "Le concept britannique à l'origine du programme GCAP." },
+  { name: "B-2 Spirit", country: "États-Unis", era: "Moderne", category: "Bombardier", status: "En service", description: "Un bombardier furtif, pas un chasseur." },
+  { name: "F-117 Nighthawk", country: "États-Unis", era: "Moderne", category: "Attaque", status: "Retiré", description: "Un avion d'attaque furtif historique." }
+];
+
+const eras = ["Tous", "Historique", "Guerre froide", "Moderne", "Nouvelle génération", "Futuriste"];
+
+export default function App() {
+  const [search, setSearch] = useState("");
+  const [era, setEra] = useState("Tous");
+  const [selected, setSelected] = useState("F-22 Raptor");
+  const [mode, setMode] = useState("Vol libre");
+
+  const filtered = useMemo(() => aircraft.filter((plane) => {
+    const matchesEra = era === "Tous" || plane.era === era;
+    const term = search.toLowerCase();
+    const matchesSearch = `${plane.name} ${plane.country} ${plane.category}`.toLowerCase().includes(term);
+    return matchesEra && matchesSearch;
+  }), [search, era]);
+
+  const current = aircraft.find((plane) => plane.name === selected) ?? aircraft[0];
 
   return (
-    <main style={{ minHeight: '100vh', background: '#f5f7fa', color: '#142238', fontFamily: 'Arial, sans-serif' }}>
-      <header style={{ background: 'white', borderBottom: '1px solid #e5eaf0', padding: '18px 5%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <h2 style={{ margin: 0, letterSpacing: 1 }}>✈ FIGHTER JETS <span style={{ color: '#2878d0' }}>WORLD</span></h2>
-        <nav style={{ display: 'flex', gap: 22, flexWrap: 'wrap' }}>
-          <a href="#fleet">Aircraft</a>
-          <a href="#bases">Airbases</a>
-          <a href="#modes">Game modes</a>
+    <main className="app">
+      <header className="topbar">
+        <a className="brand" href="#">
+          <span className="brand-icon">✈</span>
+          <span>FIGHTER JETS <b>WORLD</b></span>
+        </a>
+        <nav>
+          <a href="#fleet">Aéronefs</a>
+          <a href="#bases">Bases aériennes</a>
+          <a href="#modes">Modes de jeu</a>
         </nav>
-        <span style={{ color: '#2878d0', fontWeight: 'bold' }}>ONLINE WORLD</span>
+        <a className="online" href="#modes"><span /> MONDE EN LIGNE</a>
       </header>
 
-      <section style={{ padding: '65px 7%', background: 'linear-gradient(120deg, #ffffff, #eaf3ff)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 35 }}>
-        <div style={{ flex: '1 1 320px' }}>
-          <p style={{ color: '#2878d0', fontWeight: 'bold', letterSpacing: 3 }}>THE NEXT GENERATION OF FLIGHT</p>
-          <h1 style={{ fontSize: 'clamp(38px, 6vw, 68px)', lineHeight: 1.05, margin: '15px 0' }}>TAKE THE<br />SKIES.</h1>
-          <p style={{ color: '#617187', fontSize: 18, lineHeight: 1.7 }}>Discover aircraft from around the world. Explore airbases, fly over oceans and experience a new aviation world.</p>
-          <button onClick={() => document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth' })} style={{ background: '#2878d0', color: 'white', border: 0, borderRadius: 8, padding: '15px 28px', fontSize: 16, fontWeight: 'bold', cursor: 'pointer' }}>EXPLORE AIRCRAFT →</button>
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">✦ LA PROCHAINE GÉNÉRATION DE VOL</p>
+          <h1>PRENEZ LES<br /><span> CIEUX.</span></h1>
+          <p className="hero-text">
+            Explorez l'histoire de l'aviation de chasse, des premiers avions
+            aux appareils de nouvelle génération.
+          </p>
+          <a className="primary-button" href="#fleet">EXPLORER LA FLOTTE ↗</a>
+          <div className="hero-stats">
+            <div><b>{aircraft.length}+</b><span>AÉRONEFS</span></div>
+            <div><b>5</b><span>ÉPOQUES</span></div>
+            <div><b>MONDE</b><span>COLLECTION</span></div>
+          </div>
         </div>
-        <div style={{ flex: '1 1 280px', minHeight: 250, borderRadius: 20, background: 'linear-gradient(145deg, #dcecff, #a8c9ed)', display: 'grid', placeItems: 'center', fontSize: 110 }}>🛩️</div>
+        <div className="hero-art">
+          <div className="radar">✦</div>
+          <div className="hero-plane">✈</div>
+          <div className="art-label">GLOBAL AVIATION DATABASE</div>
+        </div>
       </section>
 
-      <section id="fleet" style={{ padding: '55px 5%' }}>
-        <p style={{ color: '#2878d0', fontWeight: 'bold', letterSpacing: 2 }}>AIRCRAFT COLLECTION</p>
-        <h2 style={{ fontSize: 32 }}>Choose your aircraft</h2>
-        <p style={{ color: '#68778a' }}>Select an aircraft to see it in your flight profile.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 18, marginTop: 28 }}>
-          {aircraft.map((plane) => (
-            <button key={plane.name} onClick={() => { setSelected(plane); setStarted(false) }} style={{ textAlign: 'left', padding: 20, background: selected.name === plane.name ? '#eaf3ff' : 'white', border: selected.name === plane.name ? '2px solid #2878d0' : '1px solid #e2e8f0', borderRadius: 14, cursor: 'pointer', color: '#142238' }}>
-              <div style={{ fontSize: 42, marginBottom: 15 }}>{plane.icon}</div>
-              <strong style={{ fontSize: 18 }}>{plane.name}</strong>
-              <p style={{ color: '#68778a', marginBottom: 4 }}>{plane.country}</p>
-              <small style={{ color: '#2878d0' }}>{plane.type}</small>
+      <section className="section" id="fleet">
+        <div className="section-heading">
+          <div><p className="eyebrow">COLLECTION MONDIALE</p><h2>Explorez la <span>flotte.</span></h2></div>
+          <p>{filtered.length} appareils affichés</p>
+        </div>
+        <input
+          className="search"
+          placeholder="Rechercher un avion, un pays, une catégorie..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <div className="filters">
+          {eras.map((item) => (
+            <button key={item} className={era === item ? "filter active" : "filter"} onClick={() => setEra(item)}>
+              {item}
             </button>
           ))}
         </div>
+        <div className="aircraft-grid">
+          {filtered.map((plane) => (
+            <button className={selected === plane.name ? "aircraft-card chosen" : "aircraft-card"} key={plane.name} onClick={() => setSelected(plane.name)}>
+              <div className="plane-image"><span>✈</span><small>{plane.era.toUpperCase()}</small></div>
+              <div className="card-info">
+                <span className="country">{plane.country}</span>
+                <h3>{plane.name}</h3>
+                <p>{plane.category} · {plane.status}</p>
+                <span className="card-link">VOIR L'APPAREIL ↗</span>
+              </div>
+            </button>
+          ))}
+          {filtered.length === 0 && <p>Aucun appareil trouvé. Essaie une autre recherche.</p>}
+        </div>
       </section>
 
-      <section id="bases" style={{ padding: '45px 5%', background: 'white' }}>
-        <p style={{ color: '#2878d0', fontWeight: 'bold', letterSpacing: 2 }}>WORLD LOCATIONS</p>
-        <h2 style={{ fontSize: 32 }}>Explore the world</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 18 }}>
-          {['Land Airbases 🛫', 'Aircraft Carriers ⚓', 'Desert Airports 🏜️', 'Mountain Bases ⛰️'].map((place) => (
-            <div key={place} style={{ padding: 25, background: '#f5f7fa', borderRadius: 12, fontWeight: 'bold', fontSize: 19 }}>{place}<p style={{ color: '#68778a', fontSize: 13, fontWeight: 'normal' }}>Location coming soon</p></div>
+      <section className="selected-panel">
+        <div>
+          <p className="eyebrow">APPAREIL SÉLECTIONNÉ</p>
+          <h2>{current.name}</h2>
+          <p>{current.description}</p>
+          <p>{current.country} · {current.era} · {current.status}</p>
+        </div>
+        <div className="selected-symbol">✈</div>
+      </section>
+
+      <section className="section" id="bases">
+        <p className="eyebrow">RÉSEAU AÉRIEN MONDIAL</p>
+        <h2>Explorez le <span>monde.</span></h2>
+        <div className="base-grid">
+          <article><span>✈</span><h3>Bases terrestres</h3><p>Aérodromes et installations aériennes.</p></article>
+          <article><span>⚓</span><h3>Porte-avions</h3><p>Découverte de l'aviation embarquée.</p></article>
+          <article><span>🏜</span><h3>Aéroports du désert</h3><p>Environnements désertiques.</p></article>
+          <article><span>⛰</span><h3>Bases de montagne</h3><p>Terrains et paysages d'altitude.</p></article>
+        </div>
+      </section>
+
+      <section className="section modes" id="modes">
+        <p className="eyebrow">VOTRE EXPÉRIENCE</p>
+        <h2>Choisissez votre <span>mode.</span></h2>
+        <div className="mode-grid">
+          {["Vol libre", "Solo Missions", "Jouer avec des amis"].map((item) => (
+            <button key={item} className={mode === item ? "mode-card active" : "mode-card"} onClick={() => setMode(item)}>
+              <span>{item === "Vol libre" ? "✈" : item === "Solo Missions" ? "◈" : "◎"}</span>
+              <b>{item}</b>
+              <small>{mode === item ? "MODE SÉLECTIONNÉ" : "SÉLECTIONNER ↗"}</small>
+            </button>
           ))}
         </div>
+        <button className="primary-button start" onClick={() => alert(`Mode sélectionné : ${mode}. Le simulateur 3D sera ajouté dans une prochaine version.`)}>
+          DÉBUTER L'EXPÉRIENCE ↗
+        </button>
       </section>
 
-      <section id="modes" style={{ padding: '55px 5%' }}>
-        <p style={{ color: '#2878d0', fontWeight: 'bold', letterSpacing: 2 }}>YOUR EXPERIENCE</p>
-        <h2 style={{ fontSize: 32 }}>Choose your game mode</h2>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '25px 0' }}>
-          {['Free Flight', 'Solo Missions', 'Play with Friends'].map((item) => (
-            <button key={item} onClick={() => setMode(item)} style={{ padding: '14px 20px', borderRadius: 9, border: mode === item ? '2px solid #2878d0' : '1px solid #dce2ea', background: mode === item ? '#eaf3ff' : 'white', color: '#142238', cursor: 'pointer' }}>{item}</button>
-          ))}
-        </div>
-        <div style={{ background: 'white', padding: 25, borderRadius: 14, border: '1px solid #e2e8f0' }}>
-          <p style={{ color: '#68778a' }}>SELECTED AIRCRAFT</p>
-          <h2>{selected.name}</h2>
-          <p>{selected.country} · {selected.type}</p>
-          <p>Selected mode: <strong>{mode}</strong></p>
-          <button onClick={() => setStarted(true)} style={{ background: '#2878d0', color: 'white', border: 0, borderRadius: 8, padding: '14px 24px', cursor: 'pointer', fontWeight: 'bold' }}>START EXPERIENCE</button>
-          {started && <p style={{ color: '#2878d0', fontWeight: 'bold' }}>Your flight profile is ready! The 3D flight simulator is coming next.</p>}
-        </div>
-      </section>
-
-      <footer style={{ textAlign: 'center', padding: 28, background: 'white', color: '#68778a', borderTop: '1px solid #e5eaf0' }}>
-        FIGHTER JETS WORLD · A WORLD OF AVIATION
+      <footer>
+        <a className="brand" href="#"><span className="brand-icon">✈</span> FIGHTER JETS <b>WORLD</b></a>
+        <p>UN MONDE D'AVIATION · EXPLORER LE PASSÉ, LE PRÉSENT ET LE FUTUR.</p>
       </footer>
     </main>
-  )
+  );
 }
-
-export default App
